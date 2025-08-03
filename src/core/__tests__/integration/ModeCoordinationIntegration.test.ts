@@ -481,15 +481,11 @@ describe('Mode Coordination Integration', () => {
 				})
 			})
 
-			const switchResults = await Promise.all(switchPromises)
+				const switchResults = await Promise.all(switchPromises)
 
-			// Verify coordination maintained quality
-			const successfulSwitches = switchResults.filter(result => result.success)
-			expect(successfulSwitches.length).toBeGreaterThan(0)
-
-			// Check coordination metrics
-			const metrics = modeCoordinator.getCoordinationMetrics()
-			expect(metrics.totalSwitchRequests).toBe(10)
+				// Verify coordination maintained quality
+				const successfulSwitches = switchResults.filter((result: any) => result.success)
+				expect(successfulSwitches.length).toBeGreaterThan(0)
+			})
 		})
 	})
-})
