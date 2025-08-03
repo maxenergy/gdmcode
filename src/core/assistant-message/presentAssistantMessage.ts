@@ -25,6 +25,11 @@ import { askFollowupQuestionTool } from "../tools/askFollowupQuestionTool"
 import { switchModeTool } from "../tools/switchModeTool"
 import { attemptCompletionTool } from "../tools/attemptCompletionTool"
 import { newTaskTool } from "../tools/newTaskTool"
+import { requirementsGatheringTool } from "../tools/requirementsGatheringTool"
+import { epicDecompositionTool } from "../tools/epicDecompositionTool"
+import { taskLifecycleTool } from "../tools/taskLifecycleTool"
+import { lifecycleManagementTool } from "../tools/lifecycleManagementTool"
+import { coordinationTool } from "../tools/coordinationTool"
 
 import { checkpointSave } from "../checkpoints"
 import { updateTodoListTool } from "../tools/updateTodoListTool"
@@ -555,6 +560,21 @@ export async function presentAssistantMessage(cline: Task, recursionDepth: numbe
 					break
 				case "condense":
 					await condenseTool(cline, block, askApproval, handleError, pushToolResult, removeClosingTag)
+					break
+				case "requirements_gathering":
+					await requirementsGatheringTool(cline, block, askApproval, handleError, pushToolResult, removeClosingTag)
+					break
+				case "epic_decomposition":
+					await epicDecompositionTool(cline, block, askApproval, handleError, pushToolResult, removeClosingTag)
+					break
+				case "task_lifecycle":
+					await taskLifecycleTool(cline, block, askApproval, handleError, pushToolResult, removeClosingTag)
+					break
+				case "lifecycle_management":
+					await lifecycleManagementTool(cline, block, askApproval, handleError, pushToolResult, removeClosingTag)
+					break
+				case "coordination":
+					await coordinationTool(cline, block, askApproval, handleError, pushToolResult, removeClosingTag)
 					break
 				// kilocode_change end
 			}

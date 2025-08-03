@@ -250,6 +250,9 @@ export const TOOL_GROUPS: Record<ToolGroup, ToolGroupConfig> = {
 		tools: ["switch_mode", "new_task"],
 		alwaysAvailable: true,
 	},
+	orchestration: {
+		tools: ["requirements_gathering", "epic_decomposition", "task_lifecycle", "lifecycle_management", "coordination"],
+	},
 }
 
 // Tools that are always available to all modes.

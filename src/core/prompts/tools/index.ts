@@ -24,6 +24,11 @@ import { getSwitchModeDescription } from "./switch-mode"
 import { getNewTaskDescription } from "./new-task"
 import { getCodebaseSearchDescription } from "./codebase-search"
 import { getUpdateTodoListDescription } from "./update-todo-list"
+import { getRequirementsGatheringDescription } from "./requirements-gathering"
+import { getEpicDecompositionDescription } from "./epic-decomposition"
+import { getTaskLifecycleDescription } from "./task-lifecycle"
+import { getLifecycleManagementDescription } from "./lifecycle-management"
+import { getCoordinationDescription } from "./coordination"
 import { CodeIndexManager } from "../../../services/code-index/manager"
 
 // Map of tool names to their description functions
@@ -49,6 +54,11 @@ const toolDescriptionMap: Record<string, (args: ToolArgs) => string | undefined>
 	apply_diff: (args) =>
 		args.diffStrategy ? args.diffStrategy.getToolDescription({ cwd: args.cwd, toolOptions: args.toolOptions }) : "",
 	update_todo_list: (args) => getUpdateTodoListDescription(args),
+	requirements_gathering: () => getRequirementsGatheringDescription(),
+	epic_decomposition: () => getEpicDecompositionDescription(),
+	task_lifecycle: () => getTaskLifecycleDescription(),
+	lifecycle_management: () => getLifecycleManagementDescription(),
+	coordination: () => getCoordinationDescription(),
 }
 
 export function getToolDescriptionsForMode(

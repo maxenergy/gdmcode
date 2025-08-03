@@ -21,6 +21,7 @@ import McpView from "./components/mcp/McpView"
 import ModesView from "./components/modes/ModesView"
 import { HumanRelayDialog } from "./components/human-relay/HumanRelayDialog"
 import BottomControls from "./components/kilocode/BottomControls" // kilocode_change
+import WorkflowView from "./components/workflow/WorkflowView"
 import { MemoryService } from "./services/MemoryService" // kilocode_change
 import { DeleteMessageDialog, EditMessageDialog } from "./components/chat/MessageModificationConfirmationDialog"
 import ErrorBoundary from "./components/ErrorBoundary"
@@ -30,7 +31,7 @@ import { TooltipProvider } from "./components/ui/tooltip"
 import { STANDARD_TOOLTIP_DELAY } from "./components/ui/standard-tooltip"
 import { useKiloIdentity } from "./utils/kilocode/useKiloIdentity"
 
-type Tab = "settings" | "history" | "mcp" | "modes" | "chat" | "marketplace" | "account" | "profile" // kilocode_change: add "profile"
+type Tab = "settings" | "history" | "mcp" | "modes" | "chat" | "marketplace" | "account" | "profile" | "workflow" // kilocode_change: add "profile" and "workflow"
 
 interface HumanRelayDialogState {
 	isOpen: boolean
@@ -64,6 +65,7 @@ const tabsByMessageAction: Partial<Record<NonNullable<ExtensionMessage["action"]
 	profileButtonClicked: "profile",
 	marketplaceButtonClicked: "marketplace",
 	accountButtonClicked: "account",
+	workflowButtonClicked: "workflow",
 }
 
 const App = () => {
@@ -266,6 +268,8 @@ const App = () => {
 			)}
 			{/* kilocode_change: add profileview */}
 			{tab === "profile" && <ProfileView onDone={() => switchTab("chat")} />}
+			{/* kilocode_change: add workflow view */}
+			{tab === "workflow" && <WorkflowView onDone={() => switchTab("chat")} />}
 			{/* kilocode_change: rendered in settings */}
 			{/* {tab === "marketplace" && (
 				<MarketplaceView stateManager={marketplaceStateManager} onDone={() => switchTab("chat")} />
@@ -313,8 +317,8 @@ const App = () => {
 				}}
 			/>
 			{/* kilocode_change */}
-			{/* Chat, modes and history view contain their own bottom controls */}
-			{!["chat", "modes", "history"].includes(tab) && (
+			{/* Chat, modes, history and workflow view contain their own bottom controls */}
+			{!["chat", "modes", "history", "workflow"].includes(tab) && (
 				<div className="fixed inset-0 top-auto">
 					<BottomControls />
 				</div>

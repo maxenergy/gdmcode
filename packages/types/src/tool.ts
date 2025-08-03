@@ -4,7 +4,7 @@ import { z } from "zod"
  * ToolGroup
  */
 
-export const toolGroups = ["read", "edit", "browser", "command", "mcp", "modes"] as const
+export const toolGroups = ["read", "edit", "browser", "command", "mcp", "modes", "orchestration"] as const
 
 export const toolGroupsSchema = z.enum(toolGroups)
 
@@ -40,6 +40,11 @@ export const toolNames = [
 	"condense",
 	// kilocode_change end
 	"update_todo_list",
+	"requirements_gathering",
+	"epic_decomposition",
+	"task_lifecycle",
+	"lifecycle_management",
+	"coordination",
 ] as const
 
 export const toolNamesSchema = z.enum(toolNames)

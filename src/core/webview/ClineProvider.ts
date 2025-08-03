@@ -77,6 +77,7 @@ import { McpDownloadResponse, McpMarketplaceCatalog } from "../../shared/kilocod
 import { McpServer } from "../../shared/mcp" // kilocode_change
 import { OpenRouterHandler } from "../../api/providers" // kilocode_change
 import { stringifyError } from "../../shared/kilocode/errorUtils"
+import { TaskLifecycleTracker } from "../lifecycle/TaskLifecycleTracker"
 
 /**
  * https://github.com/microsoft/vscode-webview-ui-toolkit-samples/blob/main/default/weather-webview/src/providers/WeatherViewProvider.ts
@@ -236,10 +237,36 @@ export class ClineProvider
 	// this is used when a sub task is finished and the parent task needs to be resumed
 	async finishSubTask(lastMessage: string) {
 		console.log(`[subtasks] finishing subtask ${lastMessage}`)
+		
+		// Track task completion with lifecycle tracker
+		const currentTask = this.getCurrentCline()
+		if (currentTask) {
+			const lifecycleTracker = TaskLifecycleTracker.getInstance()
+			const currentMode = (await this.getState()).mode || 'unknown'
+			
+			// Determine if this was successful completion or failure
+			const isSuccess = !lastMessage.toLowerCase().includes('error') && 
+							 !lastMessage.toLowerCase().includes('failed') &&
+							 !lastMessage.toLowerCase().includes('cancelled')
+			
+			if (isSuccess) {
+				lifecycleTracker.trackTaskCompleted(currentTask, lastMessage, currentMode)
+			} else {
+				lifecycleTracker.trackTaskFailed(currentTask, lastMessage, currentMode)
+			}
+		}
+		
 		// remove the last cline instance from the stack (this is the finished sub task)
 		await this.removeClineFromStack()
 		// resume the last cline instance in the stack (if it exists - this is the 'parent' calling task)
-		await this.getCurrentCline()?.resumePausedTask(lastMessage)
+		const parentTask = this.getCurrentCline()
+		if (parentTask) {
+			const lifecycleTracker = TaskLifecycleTracker.getInstance()
+			const currentMode = (await this.getState()).mode || 'unknown'
+			lifecycleTracker.trackTaskResumed(parentTask, currentMode)
+			
+			await parentTask.resumePausedTask(lastMessage)
+		}
 	}
 
 	// Clear the current task without treating it as a subtask

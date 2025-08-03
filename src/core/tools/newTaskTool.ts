@@ -5,6 +5,7 @@ import { Task } from "../task/Task"
 import { defaultModeSlug, getModeBySlug } from "../../shared/modes"
 import { formatResponse } from "../prompts/responses"
 import { t } from "../../i18n"
+import { TaskLifecycleTracker } from "../lifecycle/TaskLifecycleTracker"
 
 export async function newTaskTool(
 	cline: Task,
@@ -86,14 +87,51 @@ export async function newTaskTool(
 			// Delay to allow mode change to take effect before next tool is executed.
 			await delay(500)
 
+			// Track task creation and delegation
+			const lifecycleTracker = TaskLifecycleTracker.getInstance()
+			
+			// Extract context from current task if available
+			const taskContext = {
+				requirements: cline.todoList?.filter(item => !item.completed).map(item => item.text) || [],
+				dependencies: [],
+				expectedOutputs: [`Task completion in ${targetMode.name} mode`],
+				metadata: {
+					delegatedFrom: cline.taskId,
+					originalMode: (await provider.getState()).mode,
+					targetMode: mode
+				}
+			}
+
 			const newCline = await provider.initClineWithTask(unescapedMessage, undefined, cline)
 			if (!newCline) {
 				pushToolResult(t("tools:newTask.errors.policy_restriction"))
 				return
 			}
+
+			// Track the task creation and delegation
+			lifecycleTracker.trackTaskCreated(newCline, unescapedMessage, cline, taskContext)
+			lifecycleTracker.trackTaskDelegated(newCline, targetMode.name, unescapedMessage, cline)
+
 			cline.emit("taskSpawned", newCline.taskId)
 
-			pushToolResult(`Successfully created new task in ${targetMode.name} mode with message: ${unescapedMessage}`)
+			// Generate enhanced task summary with lifecycle information
+			const taskSummary = lifecycleTracker.generateTaskSummary(newCline.taskId)
+			const workflowVisualization = lifecycleTracker.generateWorkflowVisualization(cline.rootTask?.taskId || cline.taskId)
+
+			pushToolResult(`Successfully created new task in ${targetMode.name} mode with lifecycle tracking.
+
+**Task Details:**
+- **Task ID:** ${newCline.taskId}
+- **Target Mode:** ${targetMode.name}
+- **Message:** ${unescapedMessage}
+- **Parent Task:** ${cline.taskId}
+
+${taskSummary}
+
+**Current Workflow:**
+${workflowVisualization}
+
+The task has been delegated and is now being executed. The parent task will wait for completion and receive the results.`)
 
 			// Set the isPaused flag to true so the parent
 			// task can wait for the sub-task to finish.

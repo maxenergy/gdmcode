@@ -98,6 +98,7 @@ import { GlobalFileNames } from "../../shared/globalFileNames" // kilocode_chang
 import { ensureLocalKilorulesDirExists } from "../context/instructions/kilo-rules" // kilocode_change
 import { restoreTodoListForTask } from "../tools/updateTodoListTool"
 import { reportExcessiveRecursion, yieldPromise } from "../kilocode"
+import { TaskLifecycleTracker } from "../lifecycle/TaskLifecycleTracker"
 
 // Constants
 const MAX_EXPONENTIAL_BACKOFF_SECONDS = 600 // 10 minutes
@@ -776,6 +777,11 @@ export class Task extends EventEmitter<ClineEvents> {
 		let imageBlocks: Anthropic.ImageBlockParam[] = formatResponse.imageBlocks(images)
 
 		console.log(`[subtasks] task ${this.taskId}.${this.instanceId} starting`)
+
+		// Track task start with lifecycle tracker
+		const lifecycleTracker = TaskLifecycleTracker.getInstance()
+		const currentMode = (await this.providerRef.deref()?.getState())?.mode || 'unknown'
+		lifecycleTracker.trackTaskStarted(this, currentMode)
 
 		await this.initiateTaskLoop([
 			{
